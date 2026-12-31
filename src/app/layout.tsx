@@ -3,6 +3,7 @@ import Link from "next/link";
 import "./globals.css";
 import { getCurrentUser } from "@/lib/auth";
 import LogoutButton from "@/components/LogoutButton";
+import ChatWidget from "@/components/ChatWidget";
 
 export const metadata: Metadata = {
   title: {
@@ -53,6 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <Link href="/tips">Tips</Link>
               <Link href="/learn">Learn</Link>
               <Link href="/membership">Membership</Link>
+              <Link href="/help">Help</Link>
               {user?.role === "admin" && <Link href="/admin">Admin</Link>}
               {user ? (
                 <>
@@ -94,6 +96,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </p>
           </div>
         </footer>
+        <ChatWidget />
       </body>
     </html>
   );
