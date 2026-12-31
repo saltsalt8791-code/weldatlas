@@ -29,9 +29,9 @@ services:
       - key: POLAR_PRODUCT_ANNUAL_ID
         sync: false
       - key: HELP_HOTLINE
-        sync: false
+        value: "+1 252-580-3435"
       - key: HELP_HOURS
-        sync: false
+        value: "24/7"
       - key: HELP_EMAIL
         sync: false
       - key: NEXT_PUBLIC_SPARROWDESK_WIDGET_ID

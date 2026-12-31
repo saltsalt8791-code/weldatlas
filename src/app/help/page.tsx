@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 };
 
 export default function HelpPage() {
-  const hotline = process.env.HELP_HOTLINE?.trim() || "";
-  const hours = process.env.HELP_HOURS?.trim() || "";
+  const hotline = process.env.HELP_HOTLINE?.trim() || "+1 252-580-3435";
+  const hours = process.env.HELP_HOURS?.trim() || "24/7";
   const email =
     process.env.HELP_EMAIL?.trim() ||
     process.env.ADMIN_EMAIL?.trim() ||
@@ -71,7 +71,7 @@ export default function HelpPage() {
                 </a>
               </p>
               <p className="muted small" style={{ margin: "0 0 10px" }}>
-                {hours || "Hours are shown here when they are set."}
+                {hours}
               </p>
             </>
           ) : (
