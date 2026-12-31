@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LEARN_GUIDES, getGuide } from "@/data/learn";
 import GuideFigure from "@/components/GuideFigure";
+import SymbolQuiz from "@/components/SymbolQuiz";
 
 export function generateStaticParams() {
   return LEARN_GUIDES.map((g) => ({ slug: g.slug }));
@@ -59,6 +60,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           </section>
         ))}
       </div>
+
+      {guide.slug === "reading-weld-symbols" && <SymbolQuiz />}
 
       <section className="block">
         <h2>Keep reading</h2>
