@@ -92,8 +92,19 @@ function open(): Database.Database {
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       reviewed_at TEXT
     );
+    CREATE TABLE IF NOT EXISTS memberships (
+      user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      plan TEXT NOT NULL DEFAULT 'monthly',
+      status TEXT NOT NULL DEFAULT 'inactive',
+      polar_subscription_id TEXT,
+      polar_customer_id TEXT,
+      current_period_end TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
     CREATE INDEX IF NOT EXISTS idx_tips_status ON tips(status);
     CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+    CREATE INDEX IF NOT EXISTS idx_memberships_polar_sub ON memberships(polar_subscription_id);
   `);
   seed(db);
   return db;
