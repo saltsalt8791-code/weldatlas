@@ -10,6 +10,7 @@ import AdminTipList, { type AdminTipView } from "@/components/AdminTipList";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Admin" };
+
 export default async function AdminPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/admin");

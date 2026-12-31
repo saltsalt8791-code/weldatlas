@@ -22,7 +22,7 @@ if not exist "node_modules" (
   echo First start: installing parts. This can take a few minutes.
   echo Please wait and do not close this window.
   echo.
-  call npm ci
+  call npm install
   if errorlevel 1 (
     echo.
     echo Install failed. Check that this computer has internet, then try again.
