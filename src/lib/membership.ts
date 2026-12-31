@@ -82,6 +82,116 @@ export function planFromSubscription(sub: PolarSubscriptionData): string {
   return "monthly";
 }
 
+interface PendingMembershipRow {
+  email: string;
+  plan: string;
+  status: string;
+  polar_subscription_id: string | null;
+  polar_customer_id: string | null;
+  current_period_end: string | null;
+  updated_at: string;
+}
+
+function subscriptionState(
+  eventType: string,
+  sub: PolarSubscriptionData,
+): { status: string; periodEnd: string | null } {
+  let status =
+    eventType === "subscription.revoked"
+      ? "revoked"
+      : POLAR_STATUS_MAP[sub.status ?? ""] ?? "inactive";
+  let periodEnd = sub.current_period_end ?? null;
+
+  if (status === "revoked") {
+    const end = sub.ended_at ?? sub.current_period_end ?? null;
+    periodEnd = end;
+    if (end && new Date(end).getTime() > Date.now()) {
+      // Time is still paid for, so keep access until the period ends.
+      status = "canceled";
+    }
+  }
+  return { status, periodEnd };
+}
+
+function isGranting(status: string): boolean {
+  return status === "active" || status === "trialing" || status === "past_due";
+}
+
+/**
+ * A guest paid through a shareable checkout link and has no WeldAtlas account yet.
+ * Keep the membership under their email until they register or log in.
+ */
+function savePendingMembership(eventType: string, sub: PolarSubscriptionData): boolean {
+  const subscriptionId = typeof sub.id === "string" && sub.id ? sub.id : null;
+  const email = (sub.customer?.email ?? "").trim().toLowerCase();
+  if (!subscriptionId || !email) return false;
+
+  const { status, periodEnd } = subscriptionState(eventType, sub);
+  const db = getDb();
+  const existing = db
+    .prepare("SELECT * FROM pending_memberships WHERE email = ?")
+    .get(email) as PendingMembershipRow | undefined;
+  if (existing?.polar_subscription_id && existing.polar_subscription_id !== subscriptionId) {
+    // An older or second subscription ended. Keep the subscription that is already on file.
+    if (!isGranting(status)) return false;
+  }
+
+  const plan = planFromSubscription(sub);
+  const customerId = sub.customer_id ?? sub.customer?.id ?? null;
+  db.prepare(
+    `INSERT INTO pending_memberships (email, plan, status, polar_subscription_id, polar_customer_id, current_period_end, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, datetime('now'))
+     ON CONFLICT(email) DO UPDATE SET
+       plan = excluded.plan,
+       status = excluded.status,
+       polar_subscription_id = excluded.polar_subscription_id,
+       polar_customer_id = excluded.polar_customer_id,
+       current_period_end = excluded.current_period_end,
+       updated_at = datetime('now')`,
+  ).run(email, plan, status, subscriptionId, customerId, periodEnd);
+  return true;
+}
+
+/** Attach a paid guest membership to a WeldAtlas user with the same email. */
+export function claimPendingMembership(userId: number, email: string): boolean {
+  const key = email.trim().toLowerCase();
+  if (!key) return false;
+  const db = getDb();
+  const pending = db
+    .prepare("SELECT * FROM pending_memberships WHERE email = ?")
+    .get(key) as PendingMembershipRow | undefined;
+  if (!pending || !pending.polar_subscription_id) return false;
+
+  const existing = getMembership(userId);
+  if (
+    existing?.polar_subscription_id &&
+    existing.polar_subscription_id !== pending.polar_subscription_id
+  ) {
+    if (membershipIsActive(existing) || !isGranting(pending.status)) return false;
+  }
+
+  db.prepare(
+    `INSERT INTO memberships (user_id, plan, status, polar_subscription_id, polar_customer_id, current_period_end, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, datetime('now'))
+     ON CONFLICT(user_id) DO UPDATE SET
+       plan = excluded.plan,
+       status = excluded.status,
+       polar_subscription_id = excluded.polar_subscription_id,
+       polar_customer_id = excluded.polar_customer_id,
+       current_period_end = excluded.current_period_end,
+       updated_at = datetime('now')`,
+  ).run(
+    userId,
+    pending.plan,
+    pending.status,
+    pending.polar_subscription_id,
+    pending.polar_customer_id,
+    pending.current_period_end,
+  );
+  db.prepare("DELETE FROM pending_memberships WHERE email = ?").run(key);
+  return true;
+}
+
 function findUserId(sub: PolarSubscriptionData): number | null {
   const meta = sub.metadata;
   if (meta && typeof meta === "object") {
@@ -114,28 +224,17 @@ export function syncPolarSubscription(eventType: string, sub: PolarSubscriptionD
   if (!subscriptionId) return false;
 
   const userId = findUserId(sub);
-  if (!userId) return false;
+  if (!userId) {
+    savePendingMembership(eventType, sub);
+    return false;
+  }
 
-  let status =
-    eventType === "subscription.revoked"
-      ? "revoked"
-      : POLAR_STATUS_MAP[sub.status ?? ""] ?? "inactive";
-  let periodEnd = sub.current_period_end ?? null;
+  const { status, periodEnd } = subscriptionState(eventType, sub);
 
   const existing = getMembership(userId);
   if (existing?.polar_subscription_id && existing.polar_subscription_id !== subscriptionId) {
-    const granting = status === "active" || status === "trialing" || status === "past_due";
     // An older or second subscription ended. Keep the subscription that is already on file.
-    if (!granting) return false;
-  }
-
-  if (status === "revoked") {
-    const end = sub.ended_at ?? sub.current_period_end ?? null;
-    periodEnd = end;
-    if (end && new Date(end).getTime() > Date.now()) {
-      // Time is still paid for, so keep access until the period ends.
-      status = "canceled";
-    }
+    if (!isGranting(status)) return false;
   }
 
   const plan = planFromSubscription(sub);

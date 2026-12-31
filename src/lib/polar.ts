@@ -75,21 +75,25 @@ async function polarPost<T>(path: string, body: unknown): Promise<T> {
 
 export async function createCheckoutUrl(input: {
   productId: string;
-  email: string;
-  userId: number;
+  email?: string | null;
+  userId?: number | null;
   plan: string;
   successUrl: string;
   returnUrl: string;
 }): Promise<string> {
-  const data = await polarPost<{ url?: string }>("/v1/checkout-sessions", {
+  const body: Record<string, unknown> = {
     products: [input.productId],
-    customer_email: input.email,
-    external_customer_id: externalCustomerId(input.userId),
-    customer_metadata: { user_id: String(input.userId) },
-    metadata: { user_id: String(input.userId), plan: input.plan },
+    metadata: { plan: input.plan },
     success_url: input.successUrl,
     return_url: input.returnUrl,
-  });
+  };
+  if (input.email) body.customer_email = input.email;
+  if (input.userId) {
+    body.external_customer_id = externalCustomerId(input.userId);
+    body.customer_metadata = { user_id: String(input.userId) };
+    body.metadata = { user_id: String(input.userId), plan: input.plan };
+  }
+  const data = await polarPost<{ url?: string }>("/v1/checkout-sessions", body);
   if (!data || typeof data.url !== "string" || !data.url) {
     throw new Error("Polar did not return a checkout URL.");
   }

@@ -3,8 +3,10 @@ import Link from "next/link";
 import "./globals.css";
 import { getCurrentUser } from "@/lib/auth";
 import LogoutButton from "@/components/LogoutButton";
+import ChatWidget from "@/components/ChatWidget";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.APP_URL || "https://weldatlas.com"),
   title: {
     default: "WeldAtlas — welding knowledge for the shop floor",
     template: "%s | WeldAtlas",
@@ -21,6 +23,7 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
@@ -51,7 +54,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <Link href="/alloys">Alloys</Link>
               <Link href="/tips">Tips</Link>
               <Link href="/learn">Learn</Link>
-              <Link href="/support">Support</Link>
+              <Link href="/membership">Membership</Link>
+              <Link href="/merch">Merch</Link>
+              <Link href="/help">Help</Link>
               {user?.role === "admin" && <Link href="/admin">Admin</Link>}
               {user ? (
                 <>
@@ -82,8 +87,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               pressure work and safety-critical parts, use a qualified welder and an approved
               procedure.
             </p>
+            <p>
+              WeldAtlas is not affiliated with or endorsed by AWS (the American Welding Society),
+              ASME, or the National Board.
+            </p>
+            <p>
+              Codes are named as references only: AWS D1.1, AWS D1.2, AWS D1.6, ASME BPVC Section IX,
+              ASME BPVC Section II Part C and the NBIC (National Board Inspection Code). This site
+              gives general guidance, not code compliance.
+            </p>
           </div>
         </footer>
+        <ChatWidget />
       </body>
     </html>
   );

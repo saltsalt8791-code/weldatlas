@@ -14,7 +14,6 @@ export interface UserRow {
 }
 
 export type TipStatus = "pending" | "approved" | "rejected";
-
 export interface TipRow {
   id: number;
   user_id: number | null;
@@ -108,6 +107,25 @@ function open(): Database.Database {
       status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       reviewed_at TEXT
+    );
+    CREATE TABLE IF NOT EXISTS memberships (
+      user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      plan TEXT NOT NULL,
+      status TEXT NOT NULL,
+      polar_subscription_id TEXT,
+      polar_customer_id TEXT,
+      current_period_end TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS pending_memberships (
+      email TEXT PRIMARY KEY,
+      plan TEXT NOT NULL,
+      status TEXT NOT NULL,
+      polar_subscription_id TEXT,
+      polar_customer_id TEXT,
+      current_period_end TEXT,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
     CREATE INDEX IF NOT EXISTS idx_tips_status ON tips(status);
     CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getDb, type UserRow } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
 import { createSession, sessionCookieOptions, SESSION_COOKIE, validateEmail, validatePassword } from "@/lib/auth";
+import { claimPendingMembership } from "@/lib/membership";
 
 export async function POST(request: Request) {
   let data: Record<string, unknown>;
@@ -33,6 +34,7 @@ export async function POST(request: Request) {
     .run(email, name, hashPassword(password));
 
   const userId = Number(result.lastInsertRowid);
+  claimPendingMembership(userId, email);
   const user = db.prepare("SELECT * FROM users WHERE id = ?").get(userId) as UserRow;
   const { token, expires } = createSession(userId);
   const res = NextResponse.json({ user: { id: user.id, email: user.email, name: user.name, role: user.role } }, { status: 201 });
