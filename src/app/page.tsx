@@ -5,7 +5,6 @@ import { LEARN_GUIDES } from "@/data/learn";
 import { getDb } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
-
 export default function HomePage() {
   const tipCount = (
     getDb().prepare("SELECT COUNT(*) AS n FROM tips WHERE status = 'approved'").get() as { n: number }
@@ -116,13 +115,16 @@ export default function HomePage() {
             </Link>
           </div>
           <div className="card">
-            <h3>Tips and tricks</h3>
+            <h3>
+              Tips and tricks <span className="badge badge-accent">Members</span>
+            </h3>
             <p className="muted small">
-              Short tips from working welders. Filter by alloy or process. Log in to share your own
-              tip. New tips are reviewed by an admin before they go public.
+              Tricks of the trade from working welders. Filter by alloy or process and share your
+              own tips. Membership is $9 per month or $79 per year. The alloy library and Learn
+              guides stay free.
             </p>
             <Link href="/tips" className="small" style={{ fontWeight: 700 }}>
-              Read tips →
+              See the tips →
             </Link>
           </div>
           <div className="card">
