@@ -51,6 +51,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <Link href="/alloys">Alloys</Link>
               <Link href="/tips">Tips</Link>
               <Link href="/learn">Learn</Link>
+              <Link href="/membership">Membership</Link>
               {user?.role === "admin" && <Link href="/admin">Admin</Link>}
               {user ? (
                 <>
@@ -80,6 +81,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               Built for Salt and the welding community. Content is for learning. For code work,
               pressure work and safety-critical parts, use a qualified welder and an approved
               procedure.
+            </p>
+            <p>
+              WeldAtlas is not affiliated with or endorsed by AWS (the American Welding Society),
+              ASME, or the National Board.
+            </p>
+            <p>
+              Codes are named as references only: AWS D1.1, AWS D1.2, AWS D1.6, ASME BPVC Section IX,
+              ASME BPVC Section II Part C and the NBIC (National Board Inspection Code). This site
+              gives general guidance, not code compliance.
             </p>
           </div>
         </footer>

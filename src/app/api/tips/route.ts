@@ -1,10 +1,18 @@
 import { NextResponse } from "next/server";
 import { getDb, type TipRow } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { hasTipsAccess } from "@/lib/membership";
 import { ALLOY_SLUGS } from "@/data/alloys";
 import { PROCESS_KEYS } from "@/data/types";
 
 export async function GET() {
+  const user = await getCurrentUser();
+  if (!hasTipsAccess(user)) {
+    return NextResponse.json(
+      { error: "Tips and tricks need a WeldAtlas membership.", tips: [] },
+      { status: 403 },
+    );
+  }
   const tips = getDb()
     .prepare("SELECT * FROM tips WHERE status = 'approved' ORDER BY reviewed_at DESC, id DESC")
     .all() as TipRow[];
@@ -14,6 +22,12 @@ export async function GET() {
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Log in to submit a tip." }, { status: 401 });
+  if (!hasTipsAccess(user)) {
+    return NextResponse.json(
+      { error: "A WeldAtlas membership is needed to share a tip." },
+      { status: 403 },
+    );
+  }
 
   let data: Record<string, unknown>;
   try {

@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { ALLOYS, getAlloy } from "@/data/alloys";
 import { FAMILY_NAMES, PROCESS_LABELS, type ProcessKey } from "@/data/types";
 import { getDb, type TipRow } from "@/lib/db";
+import { getCurrentUser } from "@/lib/auth";
+import { hasTipsAccess } from "@/lib/membership";
 
 export const dynamic = "force-dynamic";
 
@@ -27,11 +29,21 @@ export default async function AlloyPage({ params }: { params: Promise<{ slug: st
   const alloy = getAlloy(slug);
   if (!alloy) notFound();
 
-  const tips = getDb()
-    .prepare(
-      "SELECT * FROM tips WHERE status = 'approved' AND alloy_slug = ? ORDER BY reviewed_at DESC, id DESC",
-    )
-    .all(alloy.slug) as TipRow[];
+  const user = await getCurrentUser();
+  const allowed = hasTipsAccess(user);
+  const db = getDb();
+  const tipCount = (
+    db.prepare("SELECT COUNT(*) AS n FROM tips WHERE status = 'approved' AND alloy_slug = ?").get(alloy.slug) as {
+      n: number;
+    }
+  ).n;
+  const tips = allowed
+    ? (db
+        .prepare(
+          "SELECT * FROM tips WHERE status = 'approved' AND alloy_slug = ? ORDER BY reviewed_at DESC, id DESC",
+        )
+        .all(alloy.slug) as TipRow[])
+    : [];
 
   return (
     <div className="container" style={{ maxWidth: 920 }}>
@@ -163,7 +175,17 @@ export default async function AlloyPage({ params }: { params: Promise<{ slug: st
         </ul>
       </section>
 
-      {tips.length > 0 && (
+      {!allowed && tipCount > 0 && (
+        <section className="block">
+          <div className="notice">
+            <strong>Members-only tips.</strong> {tipCount} {tipCount === 1 ? "tip is" : "tips are"}{" "}
+            available for this alloy in the WeldAtlas membership.{" "}
+            <Link href="/membership">See membership plans →</Link>
+          </div>
+        </section>
+      )}
+
+      {allowed && tips.length > 0 && (
         <section className="block">
           <h2>Tips for this alloy</h2>
           <div className="grid cols-2">

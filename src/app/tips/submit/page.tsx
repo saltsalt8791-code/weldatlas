@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import { hasTipsAccess } from "@/lib/membership";
 import { ALLOYS } from "@/data/alloys";
 import { PROCESS_KEYS, PROCESS_LABELS } from "@/data/types";
 import TipForm from "@/components/TipForm";
@@ -15,6 +16,28 @@ export const metadata: Metadata = {
 export default async function SubmitTipPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/tips/submit");
+
+  if (!hasTipsAccess(user)) {
+    return (
+      <div className="container" style={{ maxWidth: 640 }}>
+        <div className="card">
+          <h1>Sharing tips is for members</h1>
+          <p className="muted">
+            Tips and tricks are part of the WeldAtlas membership. Join as a member to read the
+            tips and to share your own.
+          </p>
+          <div className="row">
+            <Link href="/membership" className="btn btn-primary">
+              See membership plans
+            </Link>
+            <Link href="/tips" className="btn">
+              Back to tips
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="container" style={{ maxWidth: 760 }}>
