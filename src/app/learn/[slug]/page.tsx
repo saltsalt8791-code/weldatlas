@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LEARN_GUIDES, getGuide } from "@/data/learn";
+import GuideFigure from "@/components/GuideFigure";
 
 export function generateStaticParams() {
   return LEARN_GUIDES.map((g) => ({ slug: g.slug }));
@@ -47,6 +48,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             {s.paragraphs.map((p, i) => (
               <p key={i}>{p}</p>
             ))}
+            {s.figure && <GuideFigure id={s.figure} />}
             {s.bullets && (
               <ul className="plain-list">
                 {s.bullets.map((b, i) => (
