@@ -58,11 +58,28 @@ function seed(db: Database.Database) {
   }
 }
 
-function open(): Database.Database {
+function resolveDbFile(): string {
   const dir = path.join(process.cwd(), "data");
-  fs.mkdirSync(dir, { recursive: true });
-  const file = process.env.DATABASE_PATH || path.join(dir, "weldatlas.db");
-  const db = new Database(file);
+  const fallback = path.join(dir, "weldatlas.db");
+  const wanted = process.env.DATABASE_PATH || fallback;
+  if (wanted === fallback) {
+    fs.mkdirSync(dir, { recursive: true });
+    return fallback;
+  }
+  try {
+    fs.mkdirSync(path.dirname(wanted), { recursive: true });
+    // Check that the folder is writable before we use it.
+    fs.accessSync(path.dirname(wanted), fs.constants.W_OK);
+    return wanted;
+  } catch {
+    // The disk is not ready yet (for example, during the build).
+    fs.mkdirSync(dir, { recursive: true });
+    return fallback;
+  }
+}
+
+function open(): Database.Database {
+  const db = new Database(resolveDbFile());
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
   db.exec(`
@@ -92,19 +109,8 @@ function open(): Database.Database {
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       reviewed_at TEXT
     );
-    CREATE TABLE IF NOT EXISTS memberships (
-      user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-      plan TEXT NOT NULL DEFAULT 'monthly',
-      status TEXT NOT NULL DEFAULT 'inactive',
-      polar_subscription_id TEXT,
-      polar_customer_id TEXT,
-      current_period_end TEXT,
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
     CREATE INDEX IF NOT EXISTS idx_tips_status ON tips(status);
     CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
-    CREATE INDEX IF NOT EXISTS idx_memberships_polar_sub ON memberships(polar_subscription_id);
   `);
   seed(db);
   return db;
