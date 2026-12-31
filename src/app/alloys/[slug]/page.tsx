@@ -93,7 +93,7 @@ export default async function AlloyPage({ params }: { params: Promise<{ slug: st
         <h2>Filler metal suggestions</h2>
         <div className="stack">
           {alloy.fillerMetals.map((f) => (
-            <div key={f.name} className="row" style={{ gap: 12, marginBottom: 0 }}>
+            <div key={f.name} style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
               <span className="badge badge-accent" style={{ alignSelf: "flex-start", marginTop: 2 }}>
                 {f.name}
               </span>
