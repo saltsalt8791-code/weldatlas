@@ -28,6 +28,14 @@ services:
         sync: false
       - key: POLAR_PRODUCT_ANNUAL_ID
         sync: false
+      - key: HELP_HOTLINE
+        sync: false
+      - key: HELP_HOURS
+        sync: false
+      - key: HELP_EMAIL
+        sync: false
+      - key: NEXT_PUBLIC_SPARROWDESK_WIDGET_ID
+        sync: false
     disk:
       name: weldatlas-data
       mountPath: /var/data
