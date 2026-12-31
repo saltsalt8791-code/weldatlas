@@ -2,6 +2,7 @@ export interface LearnSection {
   heading: string;
   paragraphs: string[];
   bullets?: string[];
+  figure?: string;
 }
 
 export interface LearnGuide {
@@ -13,6 +14,122 @@ export interface LearnGuide {
 }
 
 export const LEARN_GUIDES: LearnGuide[] = [
+  {
+    slug: "parts-of-a-weld",
+    title: "Parts of a weld: face, toe, root and more",
+    summary:
+      "A labelled picture of a weld and the names for each part, so you can follow drawings, procedures and inspection notes.",
+    readMinutes: 5,
+    sections: [
+      {
+        heading: "Why the names matter",
+        paragraphs: [
+          "Drawings, welding procedures and inspection reports all use the same names for the parts of a weld. When a report says there is undercut at the toe, or porosity at the root, you need to know where to look.",
+          "The pictures below show two common welds in cross-section: a butt weld and a fillet weld. Not every name applies to every weld, but most of them come from these two shapes.",
+        ],
+      },
+      {
+        heading: "The outside of a butt weld",
+        paragraphs: [
+          "A butt weld joins two pieces edge to edge. The face is the exposed top surface of the weld. On a good weld it is fairly flat, or slightly raised, and blends smoothly into the plates.",
+          "The toe is where the face of the weld meets the base metal on each side. Check the toes first when you inspect a weld. A groove melted into the base metal at the toe is undercut. Weld metal sitting on top of the plate without melting in is overlap.",
+          "Reinforcement, also called the crown, is the weld metal that stands above the plate surface. A little is normal. Too much adds no strength and can cause a sharp edge.",
+        ],
+        figure: "butt-weld-parts",
+      },
+      {
+        heading: "The inside and bottom of a butt weld",
+        paragraphs: [
+          "The root is the bottom of the weld, where the two plates meet or where the first pass starts. It is the hardest part to reach and a common place for defects. If the root does not melt into the plates all the way, it is called incomplete penetration.",
+          "Penetration is how deep the weld goes into the joint. The groove is the gap or bevel cut between the plates that the weld fills.",
+          "Base metal is the plate or part being welded. Beside the weld is the heat-affected zone (HAZ). This is base metal that did not melt, but got hot enough to change its structure. On hard steels this zone can become brittle, so the welding procedure may set preheat and heat input limits.",
+        ],
+        bullets: [
+          "Face: the exposed surface of the weld.",
+          "Toe: the edge where the weld face meets the base metal.",
+          "Reinforcement (crown): weld metal above the base metal surface.",
+          "Root: the bottom of the weld in the joint.",
+          "Penetration: how deep the weld goes into the joint.",
+          "Heat-affected zone (HAZ): base metal changed by the heat, not melted.",
+        ],
+      },
+      {
+        heading: "Fillet weld names",
+        paragraphs: [
+          "A fillet weld fills a corner, like a T-joint or a lap joint. Its cross-section looks like a triangle. The leg is the length of each side of that triangle along a plate. On most drawings the size of a fillet weld is the leg length.",
+          "The throat is the shortest distance from the root to the face, through the middle of the weld. It is the weak line of a fillet weld, so it matters more than the leg for strength. Root is the corner where the two plates meet. Toe is the edge where the weld meets each plate, same as on a butt weld.",
+        ],
+        figure: "fillet-weld-parts",
+      },
+      {
+        heading: "When in doubt, check the procedure",
+        paragraphs: [
+          "These names are for learning and for reading reports. The welding procedure for the job says which size, shape and finish the weld must have. For code work, pressure work and safety-critical parts, follow the approved procedure and the inspector's instructions.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "reading-weld-symbols",
+    title: "How to read weld symbols on blueprints",
+    summary:
+      "What the arrow, reference line, tail and common weld symbols mean, with simple pictures so you can read a drawing.",
+    readMinutes: 6,
+    sections: [
+      {
+        heading: "A symbol is a short code",
+        paragraphs: [
+          "A drawing cannot show every weld in words. Instead it uses a weld symbol: a short code made of an arrow, a line, a shape and some numbers. The symbol tells the welder where to weld, what weld to make and how big it should be.",
+          "Each symbol points at the joint with an arrow. The line the symbol sits on is called the reference line. The shape of the weld goes on the reference line, and the tail at the end holds notes like the welding process.",
+        ],
+        figure: "symbol-anatomy",
+      },
+      {
+        heading: "Which side of the joint gets the weld",
+        paragraphs: [
+          "The arrow side is the side of the joint the arrow touches. The other side is the opposite face of the joint. This is the rule that new welders mix up most, so learn it well.",
+        ],
+        bullets: [
+          "Symbol above the reference line: weld on the arrow side.",
+          "Symbol below the reference line: weld on the other side.",
+          "Symbol above and below the line: weld on both sides.",
+          "Circle at the arrow junction: weld all around the joint.",
+          "Flag on the line: field weld. Do it on site, not in the shop.",
+          "No circle and no flag: weld in the shop at the place the arrow shows.",
+        ],
+      },
+      {
+        heading: "The numbers beside a symbol",
+        paragraphs: [
+          "Numbers on a weld symbol give size and length. The number to the left of the symbol is the size. For a fillet weld that is the leg length. For a groove weld it is the depth of the groove.",
+          "The numbers to the right give length and pitch. A single number is the length of the weld. Two numbers, like 50 (75), mean 50 mm of weld, then 75 mm from the start of one weld to the start of the next. That is an intermittent fillet weld: short welds with gaps between them.",
+          "The tail holds a short note, such as the process (for example GTAW or TIG) or the filler metal. Always read the tail and the drawing notes before you start.",
+        ],
+      },
+      {
+        heading: "Common symbols you will see",
+        paragraphs: [
+          "Most welding drawings use a small set of basic symbols. The shape tells you the type of joint, and the name is the type of weld.",
+        ],
+        figure: "symbol-chart",
+        bullets: [
+          "Fillet: a triangular weld in a corner or T-joint. The number is the leg size.",
+          "Square groove: two square edges with a gap. Common on thin plate.",
+          "V groove: both edges bevelled to make a V. Common on thicker plate.",
+          "Bevel groove: one edge bevelled and one square. Use it for a T-joint or corner.",
+          "U and J grooves: curved grooves, used on thick metal or when the weld needs a better shape at the root.",
+          "Plug and spot: round welds that join plates through a hole or at one spot.",
+        ],
+      },
+      {
+        heading: "Reading a drawing, step by step",
+        paragraphs: [
+          "Find the arrow and follow it to the joint. Mark the arrow side and the other side. Read the symbol and the size. Read the length, the circle or flag and the tail. Then check the drawing notes for the code, the process and the finish.",
+          "If a symbol is not clear, or the job is safety critical, ask the engineer or the inspector. Do not guess. This guide is a simple introduction, not a substitute for the drawing, the project specification or the welding procedure.",
+        ],
+      },
+    ],
+  },
   {
     slug: "reading-a-weld",
     title: "How to read a weld",
