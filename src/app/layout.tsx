@@ -6,6 +6,7 @@ import LogoutButton from "@/components/LogoutButton";
 import ChatWidget from "@/components/ChatWidget";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.APP_URL || "https://weldatlas.com"),
   title: {
     default: "WeldAtlas — welding knowledge for the shop floor",
     template: "%s | WeldAtlas",
