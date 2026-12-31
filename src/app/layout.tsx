@@ -82,6 +82,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               pressure work and safety-critical parts, use a qualified welder and an approved
               procedure.
             </p>
+            <p>
+              WeldAtlas is not affiliated with or endorsed by AWS (the American Welding Society),
+              ASME, or the National Board.
+            </p>
+            <p>
+              Codes are named as references only: AWS D1.1, AWS D1.2, AWS D1.6, ASME BPVC Section IX,
+              ASME BPVC Section II Part C and the NBIC (National Board Inspection Code). This site
+              gives general guidance, not code compliance.
+            </p>
           </div>
         </footer>
       </body>
