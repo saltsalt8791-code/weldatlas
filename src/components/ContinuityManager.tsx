@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PROCESS_KEYS, PROCESS_LABELS, type ProcessKey } from "@/data/types";
-import type { CertificationView, WeldLogView } from "@/lib/continuity";
+import type { CertificationRow, CertificationView, WeldLogView } from "@/lib/continuity";
 import { continuityNote, formatDate } from "@/lib/continuityFormat";
 
 const MONTH_OPTIONS = [6, 12, 24];
@@ -98,8 +98,11 @@ export default function ContinuityManager({
     }
   }
 
-  /* ---------- Add a certification ---------- */
+  /* ---------- Add or edit a certification ---------- */
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [editingCertId, setEditingCertId] = useState<number | null>(null);
+  const [existingFileName, setExistingFileName] = useState<string | null>(null);
+  const [removeCertFile, setRemoveCertFile] = useState(false);
   const [title, setTitle] = useState("");
   const [process, setProcess] = useState("");
   const [certNumber, setCertNumber] = useState("");
@@ -114,12 +117,55 @@ export default function ContinuityManager({
   const [certOk, setCertOk] = useState<string | null>(null);
   const [certBusy, setCertBusy] = useState(false);
 
+  function resetCertForm() {
+    setEditingCertId(null);
+    setExistingFileName(null);
+    setRemoveCertFile(false);
+    setTitle("");
+    setProcess("");
+    setCertNumber("");
+    setIssuingBody("");
+    setPositions("");
+    setIssueDate("");
+    setExpiresAt("");
+    setContinuityMonths("6");
+    setNotes("");
+    setFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }
+
+  function startEditCert(cert: CertificationRow, hasFile: boolean) {
+    setEditingCertId(cert.id);
+    setExistingFileName(hasFile ? cert.file_name : null);
+    setRemoveCertFile(false);
+    setTitle(cert.title);
+    setProcess(cert.process);
+    setCertNumber(cert.cert_number ?? "");
+    setIssuingBody(cert.issuing_body ?? "");
+    setPositions(cert.positions ?? "");
+    setIssueDate(cert.issue_date ?? "");
+    setExpiresAt(cert.expires_at ?? "");
+    setContinuityMonths(String(cert.continuity_months));
+    setNotes(cert.notes ?? "");
+    setFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    setCertError(null);
+    setCertOk(null);
+    document.getElementById("cert-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function cancelEditCert() {
+    resetCertForm();
+    setCertError(null);
+  }
+
   async function addCert(e: React.FormEvent) {
     e.preventDefault();
     setCertBusy(true);
     setCertError(null);
     setCertOk(null);
     try {
+      const editing = editingCertId !== null;
       const fd = new FormData();
       fd.set("title", title);
       fd.set("process", process);
@@ -131,25 +177,26 @@ export default function ContinuityManager({
       fd.set("continuityMonths", continuityMonths);
       fd.set("notes", notes);
       if (file) fd.set("file", file);
+      if (editing && removeCertFile && !file) fd.set("removeFile", "1");
 
-      const res = await fetch("/api/continuity/certifications", { method: "POST", body: fd });
+      const res = await fetch(
+        editing
+          ? `/api/continuity/certifications/${editingCertId}`
+          : "/api/continuity/certifications",
+        { method: editing ? "PATCH" : "POST", body: fd },
+      );
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setCertError(data.error ?? "Could not save the certification. Try again.");
+        setCertError(
+          data.error ??
+            (editing
+              ? "Could not update the certification. Try again."
+              : "Could not save the certification. Try again."),
+        );
         return;
       }
-      setTitle("");
-      setProcess("");
-      setCertNumber("");
-      setIssuingBody("");
-      setPositions("");
-      setIssueDate("");
-      setExpiresAt("");
-      setContinuityMonths("6");
-      setNotes("");
-      setFile(null);
-      if (fileInputRef.current) fileInputRef.current.value = "";
-      setCertOk("Certification saved.");
+      resetCertForm();
+      setCertOk(editing ? "Certification updated." : "Certification saved.");
       router.refresh();
     } catch {
       setCertError("Could not reach the server. Check your connection and try again.");
@@ -158,7 +205,8 @@ export default function ContinuityManager({
     }
   }
 
-  /* ---------- Log a weld ---------- */
+  /* ---------- Log or edit a weld ---------- */
+  const [editingWeldId, setEditingWeldId] = useState<number | null>(null);
   const [performedOn, setPerformedOn] = useState(today);
   const [weldCertId, setWeldCertId] = useState("");
   const [weldProcess, setWeldProcess] = useState("");
@@ -175,7 +223,48 @@ export default function ContinuityManager({
   const [weldOk, setWeldOk] = useState<string | null>(null);
   const [weldBusy, setWeldBusy] = useState(false);
 
+  function resetWeldForm() {
+    setEditingWeldId(null);
+    setPerformedOn(today);
+    setWeldCertId("");
+    setWeldProcess("");
+    setWeldPosition("");
+    setCompany("");
+    setProject("");
+    setWpsNumber("");
+    setFiller("");
+    setBaseMetal("");
+    setThickness("");
+    setJointType("");
+    setWeldNotes("");
+  }
+
+  function startEditWeld(w: WeldLogView) {
+    setEditingWeldId(w.id);
+    setPerformedOn(w.performed_on);
+    setWeldCertId(w.cert_id !== null ? String(w.cert_id) : "");
+    setWeldProcess(w.process);
+    setWeldPosition(w.position ?? "");
+    setCompany(w.company ?? "");
+    setProject(w.project ?? "");
+    setWpsNumber(w.wps_number ?? "");
+    setFiller(w.filler ?? "");
+    setBaseMetal(w.base_metal ?? "");
+    setThickness(w.thickness ?? "");
+    setJointType(w.joint_type ?? "");
+    setWeldNotes(w.notes ?? "");
+    setWeldError(null);
+    setWeldOk(null);
+    document.getElementById("log-weld")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function cancelEditWeld() {
+    resetWeldForm();
+    setWeldError(null);
+  }
+
   function pickCertForWeld(certId: number, certProcess: string) {
+    resetWeldForm();
     setWeldCertId(String(certId));
     setWeldProcess(certProcess);
     setWeldError(null);
@@ -195,42 +284,44 @@ export default function ContinuityManager({
     setWeldError(null);
     setWeldOk(null);
     try {
-      const res = await fetch("/api/continuity/welds", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          performedOn,
-          certId: weldCertId || null,
-          process: weldProcess,
-          position: weldPosition,
-          company,
-          project,
-          wpsNumber,
-          filler,
-          baseMetal,
-          thickness,
-          jointType,
-          notes: weldNotes,
-        }),
-      });
+      const editing = editingWeldId !== null;
+      const res = await fetch(
+        editing ? `/api/continuity/welds/${editingWeldId}` : "/api/continuity/welds",
+        {
+          method: editing ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            performedOn,
+            certId: weldCertId || null,
+            process: weldProcess,
+            position: weldPosition,
+            company,
+            project,
+            wpsNumber,
+            filler,
+            baseMetal,
+            thickness,
+            jointType,
+            notes: weldNotes,
+          }),
+        },
+      );
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setWeldError(data.error ?? "Could not log the weld. Try again.");
+        setWeldError(
+          data.error ??
+            (editing
+              ? "Could not update the weld log. Try again."
+              : "Could not log the weld. Try again."),
+        );
         return;
       }
-      setPerformedOn(today);
-      setWeldCertId("");
-      setWeldProcess("");
-      setWeldPosition("");
-      setCompany("");
-      setProject("");
-      setWpsNumber("");
-      setFiller("");
-      setBaseMetal("");
-      setThickness("");
-      setJointType("");
-      setWeldNotes("");
-      setWeldOk("Weld logged. Your continuity status is up to date.");
+      resetWeldForm();
+      setWeldOk(
+        editing
+          ? "Weld log updated. Your continuity status is recalculated."
+          : "Weld logged. Your continuity status is up to date.",
+      );
       router.refresh();
     } catch {
       setWeldError("Could not reach the server. Check your connection and try again.");
@@ -253,7 +344,10 @@ export default function ContinuityManager({
     setBusyId(`cert-${id}`);
     try {
       const res = await fetch(`/api/continuity/certifications/${id}`, { method: "DELETE" });
-      if (res.ok) router.refresh();
+      if (res.ok) {
+        if (editingCertId === id) resetCertForm();
+        router.refresh();
+      }
     } finally {
       setBusyId(null);
     }
@@ -264,7 +358,10 @@ export default function ContinuityManager({
     setBusyId(`weld-${id}`);
     try {
       const res = await fetch(`/api/continuity/welds/${id}`, { method: "DELETE" });
-      if (res.ok) router.refresh();
+      if (res.ok) {
+        if (editingWeldId === id) resetWeldForm();
+        router.refresh();
+      }
     } finally {
       setBusyId(null);
     }
@@ -470,6 +567,13 @@ export default function ContinuityManager({
                   </button>
                   <button
                     type="button"
+                    className="btn btn-sm"
+                    onClick={() => startEditCert(cert, hasFile)}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
                     className="btn btn-sm btn-bad"
                     onClick={() => removeCert(cert.id, cert.title)}
                     disabled={busyId === `cert-${cert.id}`}
@@ -485,10 +589,21 @@ export default function ContinuityManager({
 
       {/* ---------- Forms ---------- */}
       <div className="grid cols-2" style={{ marginTop: 26, alignItems: "start" }}>
-        <form onSubmit={addCert} className="card" noValidate>
-          <h3>Add a certification</h3>
+        <form id="cert-form" onSubmit={addCert} className="card" noValidate>
+          <div className="spread" style={{ marginBottom: 6 }}>
+            <h3 style={{ margin: 0 }}>
+              {editingCertId !== null ? "Edit certification" : "Add a certification"}
+            </h3>
+            {editingCertId !== null && (
+              <button type="button" className="btn btn-sm" onClick={cancelEditCert}>
+                Cancel edit
+              </button>
+            )}
+          </div>
           <p className="muted small">
-            Add each certification you hold. Upload the certificate file so QA can check it.
+            {editingCertId !== null
+              ? "Change any field and save. The continuity status is recalculated with the new values."
+              : "Add each certification you hold. Upload the certificate file so QA can check it."}
           </p>
           {certError && (
             <div className="notice notice-error" role="alert" style={{ marginBottom: 12 }}>
@@ -634,19 +749,55 @@ export default function ContinuityManager({
               accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             />
-            <span className="faint small">PDF, JPG, PNG or WebP. Up to 5 MB.</span>
+            <span className="faint small">
+              PDF, JPG, PNG or WebP. Up to 5 MB.
+              {editingCertId !== null ? " Leave empty to keep the current file." : ""}
+            </span>
           </div>
 
-          <button type="submit" className="btn btn-primary" disabled={certBusy}>
-            {certBusy ? "Saving..." : "Save certification"}
-          </button>
+          {editingCertId !== null && existingFileName && !file && (
+            <div className="field">
+              <span className="small muted">Current file: {existingFileName}</span>
+              <label className="row small muted" style={{ textTransform: "none", letterSpacing: 0 }}>
+                <input
+                  type="checkbox"
+                  checked={removeCertFile}
+                  onChange={(e) => setRemoveCertFile(e.target.checked)}
+                />
+                Remove the current certificate file
+              </label>
+            </div>
+          )}
+
+          <div className="row">
+            <button type="submit" className="btn btn-primary" disabled={certBusy}>
+              {certBusy
+                ? "Saving..."
+                : editingCertId !== null
+                  ? "Save changes"
+                  : "Save certification"}
+            </button>
+            {editingCertId !== null && (
+              <button type="button" className="btn" onClick={cancelEditCert} disabled={certBusy}>
+                Cancel
+              </button>
+            )}
+          </div>
         </form>
 
         <form id="log-weld" onSubmit={addWeld} className="card" noValidate>
-          <h3>Log a weld</h3>
+          <div className="spread" style={{ marginBottom: 6 }}>
+            <h3 style={{ margin: 0 }}>{editingWeldId !== null ? "Edit weld log" : "Log a weld"}</h3>
+            {editingWeldId !== null && (
+              <button type="button" className="btn btn-sm" onClick={cancelEditWeld}>
+                Cancel edit
+              </button>
+            )}
+          </div>
           <p className="muted small">
-            Log each weld you make. A weld linked to a certification, or with the same process,
-            keeps that certification current.
+            {editingWeldId !== null
+              ? "Change any field and save. The continuity status is recalculated with the new date and certification."
+              : "Log each weld you make. A weld linked to a certification, or with the same process, keeps that certification current."}
           </p>
           {weldError && (
             <div className="notice notice-error" role="alert" style={{ marginBottom: 12 }}>
@@ -817,9 +968,16 @@ export default function ContinuityManager({
             />
           </div>
 
-          <button type="submit" className="btn btn-primary" disabled={weldBusy}>
-            {weldBusy ? "Saving..." : "Log weld"}
-          </button>
+          <div className="row">
+            <button type="submit" className="btn btn-primary" disabled={weldBusy}>
+              {weldBusy ? "Saving..." : editingWeldId !== null ? "Save changes" : "Log weld"}
+            </button>
+            {editingWeldId !== null && (
+              <button type="button" className="btn" onClick={cancelEditWeld} disabled={weldBusy}>
+                Cancel
+              </button>
+            )}
+          </div>
         </form>
       </div>
 
@@ -863,14 +1021,23 @@ export default function ContinuityManager({
                     <td>{w.joint_type || "—"}</td>
                     <td>{w.notes || "—"}</td>
                     <td style={{ whiteSpace: "nowrap" }}>
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-bad"
-                        onClick={() => removeWeld(w.id)}
-                        disabled={busyId === `weld-${w.id}`}
-                      >
-                        {busyId === `weld-${w.id}` ? "..." : "Delete"}
-                      </button>
+                      <div className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
+                        <button
+                          type="button"
+                          className="btn btn-sm"
+                          onClick={() => startEditWeld(w)}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-bad"
+                          onClick={() => removeWeld(w.id)}
+                          disabled={busyId === `weld-${w.id}`}
+                        >
+                          {busyId === `weld-${w.id}` ? "..." : "Delete"}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
