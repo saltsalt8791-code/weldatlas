@@ -58,6 +58,7 @@ Any logged-in welder can open `/continuity` to keep a current record of certific
 - Upload the certificate file (PDF, JPG, PNG or WebP, up to 5 MB). Files are stored in the SQLite database.
 - Log each weld: date, certification (or match by process), process, position, company, project, WPS number, filler, base metal, thickness, joint type and notes.
 - Each certification shows its continuity status: Current, Due soon (30 days or less), Continuity lapsed, Cert expired or No welds logged. A weld counts for a certification when it is linked to that cert, or when it has no link and uses the same process. The continuity clock starts from the latest counted weld, or from the issue date when no weld is logged yet.
+- Each certification and each weld log entry has an Edit button. Edit fills the form with the current values; save to fix a typo or change any field without deleting the record. When editing a certification, a new file replaces the old file, or you can tick the box to remove the current file.
 - Create a share link for QA. The report page (`/continuity/report/<token>`) shows the welder, all certifications with status, certificate file links and the weld log. It can be printed or saved as a PDF, or downloaded as CSV. The welder can make a new link or turn it off at any time.
 
 Continuity status is a record the welder keeps in WeldAtlas. It does not replace the certificate documents, employer records or the QA department's own checks.
