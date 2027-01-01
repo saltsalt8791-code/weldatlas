@@ -11,6 +11,7 @@ type Item = {
   note: string;
   cta: string;
   link: string | undefined;
+  image?: string;
 };
 
 type Section = {
@@ -63,6 +64,7 @@ function getSections(): Section[] {
           note: "Soft cotton tee with the WeldAtlas logo.",
           cta: "Buy T-shirt",
           link: env("POLAR_MERCH_TSHIRT_URL"),
+          image: "/shop/tshirt.webp",
         },
         {
           key: "hoodie",
@@ -71,6 +73,7 @@ function getSections(): Section[] {
           note: "Warm hoodie for cold mornings in the shop.",
           cta: "Buy hoodie",
           link: env("POLAR_MERCH_HOODIE_URL"),
+          image: "/shop/hoodie.webp",
         },
         {
           key: "cap",
@@ -79,6 +82,7 @@ function getSections(): Section[] {
           note: "Work cap with the WeldAtlas logo.",
           cta: "Buy cap",
           link: env("POLAR_MERCH_CAP_URL"),
+          image: "/shop/cap.webp",
         },
         {
           key: "stickers",
@@ -87,6 +91,7 @@ function getSections(): Section[] {
           note: "A set of WeldAtlas stickers for your helmet or toolbox.",
           cta: "Buy sticker pack",
           link: env("POLAR_MERCH_STICKERS_URL"),
+          image: "/shop/stickers.webp",
         },
       ],
     },
@@ -114,6 +119,25 @@ export default function ShopPage() {
           <div className="grid cols-2">
             {section.items.map((item) => (
               <div className="card" key={item.key}>
+                {item.image && (
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    width={640}
+                    height={640}
+                    loading="lazy"
+                    style={{
+                      display: "block",
+                      width: "100%",
+                      height: "auto",
+                      aspectRatio: "1 / 1",
+                      objectFit: "cover",
+                      borderRadius: 10,
+                      border: "1px solid var(--line)",
+                      marginBottom: 14,
+                    }}
+                  />
+                )}
                 <h3 style={{ marginBottom: 4 }}>{item.name}</h3>
                 <div className="badge badge-accent" style={{ marginBottom: 10 }}>
                   {item.price}
