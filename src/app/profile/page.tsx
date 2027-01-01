@@ -60,6 +60,20 @@ export default async function ProfilePage() {
 
         <section className="card">
           <div className="spread" style={{ marginBottom: 8 }}>
+            <h3 style={{ margin: 0 }}>Weld continuity</h3>
+            <span className="badge">For welders</span>
+          </div>
+          <p className="muted small">
+            Keep your welding certifications on file, log the welds you make, see your continuity
+            status and send a current report to any QA department.
+          </p>
+          <Link href="/continuity" className="btn btn-sm btn-primary">
+            Open weld continuity
+          </Link>
+        </section>
+
+        <section className="card">
+          <div className="spread" style={{ marginBottom: 8 }}>
             <h3 style={{ margin: 0 }}>Membership</h3>
             <span className={`badge ${isMember ? "badge-good" : ""}`}>
               {isAdmin

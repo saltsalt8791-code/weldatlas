@@ -50,6 +50,18 @@ Without these variables the app still runs. The membership page shows a short no
 - Active and trialing members get access to `/tips` and `/tips/submit`. Canceled and past-due members keep access until the end of the paid period. Revoked subscriptions lose access. Admins always have access.
 - Free visitors see tip titles only, never the tip text. `/api/tips` also checks access.
 
+## Weld continuity (for welders)
+
+Any logged-in welder can open `/continuity` to keep a current record of certifications and welds:
+
+- Add each certification: name, process, positions, certificate number, issuing body, issue and expiry dates, continuity period (6 months by default, or 12/24) and notes.
+- Upload the certificate file (PDF, JPG, PNG or WebP, up to 5 MB). Files are stored in the SQLite database.
+- Log each weld: date, certification (or match by process), process, position, company, project, WPS number, filler, base metal, thickness, joint type and notes.
+- Each certification shows its continuity status: Current, Due soon (30 days or less), Continuity lapsed, Cert expired or No welds logged. A weld counts for a certification when it is linked to that cert, or when it has no link and uses the same process. The continuity clock starts from the latest counted weld, or from the issue date when no weld is logged yet.
+- Create a share link for QA. The report page (`/continuity/report/<token>`) shows the welder, all certifications with status, certificate file links and the weld log. It can be printed or saved as a PDF, or downloaded as CSV. The welder can make a new link or turn it off at any time.
+
+Continuity status is a record the welder keeps in WeldAtlas. It does not replace the certificate documents, employer records or the QA department's own checks.
+
 ## Other environment variables
 
 | Name | Value |
