@@ -127,8 +127,51 @@ function open(): Database.Database {
       current_period_end TEXT,
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+    CREATE TABLE IF NOT EXISTS certifications (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      title TEXT NOT NULL,
+      cert_number TEXT,
+      issuing_body TEXT,
+      process TEXT NOT NULL,
+      positions TEXT,
+      issue_date TEXT,
+      expires_at TEXT,
+      continuity_months INTEGER NOT NULL DEFAULT 6,
+      notes TEXT,
+      file_name TEXT,
+      file_mime TEXT,
+      file_size INTEGER,
+      file_data BLOB,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS weld_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      cert_id INTEGER REFERENCES certifications(id) ON DELETE SET NULL,
+      performed_on TEXT NOT NULL,
+      company TEXT,
+      project TEXT,
+      wps_number TEXT,
+      process TEXT NOT NULL,
+      position TEXT,
+      filler TEXT,
+      base_metal TEXT,
+      thickness TEXT,
+      joint_type TEXT,
+      notes TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS continuity_shares (
+      user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      token TEXT NOT NULL UNIQUE,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
     CREATE INDEX IF NOT EXISTS idx_tips_status ON tips(status);
     CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+    CREATE INDEX IF NOT EXISTS idx_certs_user ON certifications(user_id);
+    CREATE INDEX IF NOT EXISTS idx_weld_logs_user ON weld_logs(user_id, performed_on);
   `);
   seed(db);
   return db;
